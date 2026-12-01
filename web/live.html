@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Radio — VUTTA RADIO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="siteHeader"></div>
+<main>
+  <section class="hero container">
+    <span class="live-badge" id="liveBadge"><span class="dot"></span><span class="badge-text">Offline</span></span>
+    <h1>Live <span class="grad">Radio</span></h1>
+    <p class="tagline">Direct connection to the VUTTA RADIO broadcast.</p>
+  </section>
+  <section class="container">
+    <div class="player-card" role="region" aria-label="Live radio player">
+      <div class="player-top">
+        <div class="artwork" id="npArtwork" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="#9aa3bf"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+        </div>
+        <div class="np-meta">
+          <div class="np-status" id="npStatus">Offline</div>
+          <div class="np-title" id="npTitle">VUTTA RADIO</div>
+          <div class="np-artist" id="npArtist">Press play to tune in</div>
+          <div class="np-programme" id="npProgramme"></div>
+          <div class="np-programme" id="npListeners"></div>
+        </div>
+        <button class="play-btn" id="playBtn" aria-label="Play or pause live stream">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="player-controls">
+        <button class="icon" id="muteBtn" aria-label="Mute or unmute">🔊</button>
+        <input type="range" id="volumeSlider" min="0" max="100" value="80" aria-label="Volume">
+        <span id="bufferSpinner" class="buffer-spinner" aria-hidden="true"></span>
+      </div>
+      <div class="conn-status" id="connStatus">Ready.</div>
+    </div>
+    <div class="section">
+      <h2>Listening tips</h2>
+      <div class="grid cols-2">
+        <div class="card"><h3>Mobile</h3><p>On Android and iPhone, playback continues while you browse other tabs. Lock-screen controls appear automatically. On iOS, tap play once to allow audio.</p></div>
+        <div class="card"><h3>If the stream is offline</h3><p>The player retries automatically with increasing wait times. An "Offline" badge means the stream server is genuinely unreachable — it is never a cached fake.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/player.js"></script>
+<script>
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

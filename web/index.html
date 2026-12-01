@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VUTTA RADIO — Your Voice, Your Music, Your World</title>
+<meta name="description" content="VUTTA RADIO — Bengali, Hindi and English internet radio from the VUTTA Group. Live streaming, programmes and shows, 24/7.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="siteHeader"></div>
+
+<main>
+  <section class="hero container">
+    <span class="live-badge" id="liveBadge"><span class="dot"></span><span class="badge-text">Offline</span></span>
+    <h1><span data-i18n="hero.welcome">Welcome to</span> <span class="grad">VUTTA RADIO</span></h1>
+    <p class="tagline" data-i18n="hero.tagline">Your Voice, Your Music, Your World.</p>
+    <p class="tagline" style="font-size:0.95rem" id="welcomeText" data-i18n="hero.subtitle">Bengali • Hindi • English — streaming around the clock.</p>
+  </section>
+
+  <section class="container">
+    <div class="player-card" role="region" aria-label="Live radio player">
+      <div class="player-top">
+        <div class="artwork" id="npArtwork" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="#9aa3bf"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+        </div>
+        <div class="np-meta">
+          <div class="np-status" id="npStatus">Offline</div>
+          <div class="np-title" id="npTitle">VUTTA RADIO</div>
+          <div class="np-artist" id="npArtist">Press play to tune in</div>
+          <div class="np-programme" id="npProgramme"></div>
+          <div class="np-programme" id="npListeners"></div>
+        </div>
+        <button class="play-btn" id="playBtn" aria-label="Play or pause live stream">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <div class="player-controls">
+        <button class="icon" id="muteBtn" aria-label="Mute or unmute">🔊</button>
+        <input type="range" id="volumeSlider" min="0" max="100" value="80" aria-label="Volume">
+        <span id="bufferSpinner" class="buffer-spinner" aria-hidden="true"></span>
+      </div>
+      <div class="conn-status" id="connStatus">Ready. The player connects to the station's real stream URL.</div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <h2><span data-i18n="home.onair">On Air</span> <span data-i18n="home.now">Now</span></h2>
+    <div class="grid cols-3" id="nowNextGrid">
+      <div class="card"><h3>Current programme</h3><p id="nowProg">Loading…</p><div class="meta" id="nowTime"></div></div>
+      <div class="card"><h3>Up next</h3><p id="nextProg">Loading…</p><div class="meta" id="nextTime"></div></div>
+      <div class="card"><h3>Today's schedule</h3><p id="todayProg">Loading…</p><div class="meta"><a href="schedule.html">See full week →</a></div></div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <h2><span data-i18n="home.programmes">Our Programmes</span></h2>
+    <div class="grid cols-3" id="programmeGrid"></div>
+  </section>
+
+  <section class="section container">
+    <h2><span data-i18n="home.presenters">Meet the Presenters</span></h2>
+    <div class="grid cols-3" id="presenterGrid"></div>
+  </section>
+</main>
+
+<div id="siteFooter"></div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/player.js"></script>
+<script>
+document.addEventListener('site:ready', async (e) => {
+  const settings = e.detail.settings || {};
+  if (settings.welcome) document.getElementById('welcomeText').textContent = settings.welcome;
+  try {
+    const nn = await VuttaAPI.get('/schedule/now-next');
+    document.getElementById('nowProg').textContent = nn.now.programme ? nn.now.programme.programmeTitle : 'No scheduled programme';
+    document.getElementById('nowTime').textContent = `${nn.now.day} ${nn.now.time} IST`;
+    document.getElementById('nextProg').textContent = nn.next ? nn.next.programmeTitle : '—';
+    if (nn.next) {
+      const startsIn = nn.next.startsIn;
+      const h = Math.floor(startsIn / 60), m = startsIn % 60;
+      document.getElementById('nextTime').textContent = `${nn.next.dayName} ${nn.next.startTime} • in ${h ? h + 'h ' : ''}${m}m`;
+    }
+    const today = nn.now.day;
+    const sched = (await VuttaAPI.get('/schedule')).schedule.filter((s) => s.dayName === today);
+    document.getElementById('todayProg').innerHTML = sched.length
+      ? sched.map((s) => `${s.startTime}–${s.endTime} ${window.escapeHtml(s.programmeTitle)}${s.isLive ? ' <span class="badge-live">LIVE</span>' : ''}`).join('<br>')
+      : 'No programmes scheduled today. AutoDJ plays the rotation.';
+  } catch (_) {
+    document.getElementById('nowProg').textContent = 'Schedule unavailable right now.';
+  }
+  try {
+    const progs = (await VuttaAPI.get('/programmes')).programmes.slice(0, 6);
+    document.getElementById('programmeGrid').innerHTML = progs.map((p) => `
+      <div class="card"><h3>${window.escapeHtml(p.title)}<span class="lang">${window.escapeHtml(p.language)}</span></h3>
+      <p>${window.escapeHtml((p.description || '').slice(0, 140))}</p>
+      <div class="meta">${p.hostName ? 'Hosted by ' + window.escapeHtml(p.hostName) : ''}</div></div>`).join('')
+      || '<p>Programmes coming soon.</p>';
+  } catch (_) { document.getElementById('programmeGrid').innerHTML = '<p>Could not load programmes.</p>'; }
+  try {
+    const presenters = (await VuttaAPI.get('/presenters')).presenters.slice(0, 3);
+    document.getElementById('presenterGrid').innerHTML = presenters.map((p) => `
+      <div class="card presenter-card">
+        <div class="avatar">${window.escapeHtml((p.name || '?').charAt(0).toUpperCase())}</div>
+        <div><h3>${window.escapeHtml(p.name)}</h3><p>${window.escapeHtml((p.shows || '').slice(0, 90))}</p></div>
+      </div>`).join('') || '<p>Presenter profiles coming soon.</p>';
+  } catch (_) { document.getElementById('presenterGrid').innerHTML = '<p>Could not load presenters.</p>'; }
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

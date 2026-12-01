@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Podcasts — VUTTA RADIO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="siteHeader"></div>
+<main>
+  <section class="hero container">
+    <h1 data-i18n="podcasts.title">Podcasts</h1>
+    <p class="tagline" data-i18n="podcasts.subtitle">Missed a show? Listen to recorded episodes any time.</p>
+  </section>
+  <section class="section container">
+    <div class="grid cols-3" id="podcastGrid"><p data-i18n="podcasts.loading">Loading episodes…</p></div>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('site:ready', async () => {
+  const grid = document.getElementById('podcastGrid');
+  const T = window.VuttaI18n;
+  try {
+    const data = await VuttaAPI.get('/podcasts?limit=100');
+    grid.innerHTML = data.podcasts.length ? data.podcasts.map((p) => `
+      <div class="card">
+        <h3>${window.escapeHtml(p.title)}<span class="lang">${window.escapeHtml(p.language || '')}</span></h3>
+        <p>${window.escapeHtml((p.description || '').slice(0, 160))}</p>
+        <div class="meta">${p.episodeNumber ? 'Episode ' + window.escapeHtml(String(p.episodeNumber)) + ' • ' : ''}${p.durationSeconds ? Math.round(p.durationSeconds / 60) + ' min' : ''}</div>
+        <audio controls preload="none" src="${window.escapeHtml(p.audioUrl)}" style="width:100%;margin-top:0.6rem"></audio>
+      </div>`).join('')
+      : `<p>${T ? T.t('podcasts.empty') : 'No podcast episodes published yet.'}</p>`;
+  } catch (_) {
+    grid.innerHTML = `<p>${T ? T.t('podcasts.error') : 'Could not load podcasts. Please try again later.'}</p>`;
+  }
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

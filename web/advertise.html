@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advertise — VUTTA RADIO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="siteHeader"></div>
+<main>
+  <section class="hero container">
+    <h1 data-i18n="advertise.title">Advertise with VUTTA RADIO</h1>
+    <p class="tagline" data-i18n="advertise.subtitle">Reach Bengali, Hindi and English listeners across India and the world.</p>
+  </section>
+  <section class="section container">
+    <div class="grid cols-3" id="advPackages">
+      <div class="card"><h3>On-air spots</h3><p>10–30 second audio spots inside live shows and AutoDJ rotation, in Bengali, Hindi or English.</p></div>
+      <div class="card"><h3>Sponsored segments</h3><p>Branded programme segments and shout-outs hosted by our RJs.</p></div>
+      <div class="card"><h3>Website banners</h3><p>Display placements on VUTTA Radio pages and inside the installable PWA.</p></div>
+    </div>
+  </section>
+  <section class="section container">
+    <div class="card" id="advCustom">
+      <h2>Custom campaigns</h2>
+      <div id="advContent"><p>Tell us your audience and budget goals — our team will design a campaign across live shows, AutoDJ rotation and the website.</p></div>
+      <p style="margin-top:1rem"><a class="btn" href="contact.html" data-i18n="advertise.cta">Contact our team</a></p>
+    </div>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('site:ready', async () => {
+  try {
+    const data = await VuttaAPI.get('/content/advertise');
+    const host = document.getElementById('advContent');
+    if (host && data.sections) {
+      const html = Object.entries(data.sections)
+        .map(([k, v]) => `<p><strong>${window.escapeHtml(k)}</strong><br>${window.escapeHtml(v)}</p>`).join('');
+      if (html) host.innerHTML = html;
+    }
+  } catch (_) { /* static fallback content remains */ }
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

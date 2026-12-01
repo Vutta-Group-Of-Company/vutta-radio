@@ -1,0 +1,16 @@
+.admin-hide { display: none !important; }
+.header-right { display: flex; align-items: center; gap: 0.7rem; }
+.login-wrap { max-width: 430px; margin: 4rem auto; }
+.section-block { margin-bottom: 1.6rem; }
+.section-block h2 { font-size: 1.1rem; margin-bottom: 0.7rem; color: var(--accent-2); }
+.inline-form { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; }
+.inline-form .field { margin-bottom: 0; flex: 1; min-width: 140px; }
+.modal-back {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100;
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+}
+.modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1.4rem; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; }
+.log-line { font-family: ui-monospace, monospace; font-size: 0.78rem; padding: 0.3rem 0; border-bottom: 1px solid var(--border); word-break: break-word; }
+.log-line .lvl-error { color: #ff7b6b; }
+.log-line .lvl-warn { color: var(--accent-2); }

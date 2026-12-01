@@ -1,0 +1,63 @@
+name: vutta-radio-streaming
+
+services:
+  icecast:
+    build:
+      context: ./icecast
+      dockerfile: Dockerfile
+    image: vutta-radio/icecast:latest
+    restart: unless-stopped
+    ports:
+      - "${ICECAST_PUBLIC_PORT:-8000}:8000"
+    environment:
+      ICECAST_SOURCE_PASSWORD: ${ICECAST_SOURCE_PASSWORD:?set in .env}
+      ICECAST_RELAY_PASSWORD: ${ICECAST_RELAY_PASSWORD:?set in .env}
+      ICECAST_ADMIN_USER: ${ICECAST_ADMIN_USER:-admin}
+      ICECAST_ADMIN_PASSWORD: ${ICECAST_ADMIN_PASSWORD:?set in .env}
+      ICECAST_HOSTNAME: ${ICECAST_HOSTNAME:-localhost}
+    volumes:
+      - icecast-logs:/var/log/icecast2
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/status-json.xsl >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks: [radio]
+
+  liquidsoap:
+    build:
+      context: ./liquidsoap
+      dockerfile: Dockerfile
+    image: vutta-radio/liquidsoap:latest
+    restart: unless-stopped
+    depends_on:
+      icecast:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:1234:1234"
+      - "8005:8005"
+    environment:
+      ICECAST_HOST: icecast
+      ICECAST_PORT: 8000
+      ICECAST_SOURCE_PASSWORD: ${ICECAST_SOURCE_PASSWORD:?set in .env}
+      HARBOR_PASSWORD: ${LIVE_BROADCAST_PASSWORD:?set in .env}
+      LIQUIDSOAP_MODE: ${LIQUIDSOAP_MODE:-random}
+    volumes:
+      - ${MUSIC_DIR:?set MUSIC_DIR to the backend's music folder}:/music:ro
+      - ${PLAYLIST_DIR:?set PLAYLIST_DIR to the backend's playlist folder}:/music/playlists:ro
+      - liquidsoap-logs:/var/log/liquidsoap
+    healthcheck:
+      test: ["CMD-SHELL", "printf 'version\\nquit\\n' | nc 127.0.0.1 1234 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks: [radio]
+
+volumes:
+  icecast-logs:
+  liquidsoap-logs:
+
+networks:
+  radio:

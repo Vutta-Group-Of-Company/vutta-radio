@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schedule — VUTTA RADIO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="siteHeader"></div>
+<main>
+  <section class="hero container">
+    <h1>Weekly <span class="grad">Schedule</span></h1>
+    <p class="tagline">All times shown in IST (Asia/Kolkata).</p>
+  </section>
+  <section class="section container" id="scheduleRoot">
+    <p id="scheduleMsg">Loading schedule…</p>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('site:ready', async () => {
+  try {
+    const [schedRes, nn] = await Promise.all([VuttaAPI.get('/schedule'), VuttaAPI.get('/schedule/now-next')]);
+    const sched = schedRes.schedule;
+    const root = document.getElementById('scheduleRoot');
+    const currentId = nn.now.programme ? nn.now.programme.id : null;
+    if (!sched.length) {
+      document.getElementById('scheduleMsg').textContent = 'No programmes are scheduled yet. AutoDJ rotation runs 24/7.';
+      return;
+    }
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    root.innerHTML = days.map((day, d) => {
+      const slots = sched.filter((s) => s.dayOfWeek === d);
+      if (!slots.length) return '';
+      return `<h2>${day}</h2><table class="schedule">
+        <thead><tr><th>Time</th><th>Programme</th><th>Type</th></tr></thead>
+        <tbody>${slots.map((s) => `
+          <tr class="${currentId && s.id === currentId ? 'now' : ''}">
+            <td>${s.startTime}–${s.endTime}</td>
+            <td>${window.escapeHtml(s.programmeTitle)}${s.playlistName ? ` <span class="lang">${window.escapeHtml(s.playlistName)}</span>` : ''}</td>
+            <td>${s.isLive ? `<span class="live-tag">LIVE • ${window.escapeHtml(s.liveRjName || 'RJ')}</span>` : 'AutoDJ'}</td>
+          </tr>`).join('')}</tbody></table>`;
+    }).join('');
+  } catch (_) {
+    document.getElementById('scheduleMsg').textContent = 'Could not load the schedule. Please try again later.';
+  }
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

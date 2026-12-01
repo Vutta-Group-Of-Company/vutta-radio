@@ -1,0 +1,19 @@
+name = "vutta-radio-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# D1 database binding (free plan available).
+# Create it once:  npx wrangler d1 create vutta_db   then paste the id below.
+[[d1_databases]]
+binding = "DB"
+database_name = "vutta_db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# [vars] are non-secret configuration. Secrets go via: npx wrangler secret put SESSION_SECRET
+[vars]
+ALLOWED_ORIGIN = "https://vuttaradio.pages.dev"
+STREAM_PUBLIC_URL = ""
+STREAM_STATUS_URL = ""
+COOKIE_SECURE = "true"
+SESSION_TTL_HOURS = "12"

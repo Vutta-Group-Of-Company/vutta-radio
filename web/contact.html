@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — VUTTA RADIO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="siteHeader"></div>
+<main>
+  <section class="hero container">
+    <h1>Get in <span class="grad">Touch</span></h1>
+    <p class="tagline">Requests, feedback, music submissions — we read everything.</p>
+  </section>
+  <section class="section container">
+    <div class="grid cols-2">
+      <form id="contactForm" novalidate>
+        <div class="field"><label for="cname">Your name</label>
+          <input type="text" id="cname" name="name" maxlength="100" required></div>
+        <div class="field"><label for="cemail">Email</label>
+          <input type="email" id="cemail" name="email" maxlength="254" required></div>
+        <div class="field"><label for="csubject">Subject</label>
+          <input type="text" id="csubject" name="subject" maxlength="200" required></div>
+        <div class="field"><label for="cmessage">Message</label>
+          <textarea id="cmessage" name="message" maxlength="5000" required></textarea></div>
+        <button class="btn" type="submit">Send message</button>
+        <div class="form-msg" id="formMsg" role="status"></div>
+      </form>
+      <div class="card">
+        <h3>Station details</h3>
+        <p id="stationAddress">Loading…</p>
+        <p id="stationEmail"></p>
+        <p id="stationPhone"></p>
+        <h3 style="margin-top:1rem">Song requests</h3>
+        <p>Include the song name, artist and your name in the message — our RJs pick requests every live show.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('site:ready', async (e) => {
+  const s = e.detail.settings || {};
+  document.getElementById('stationAddress').textContent = s.address || 'India';
+  document.getElementById('stationEmail').innerHTML = s.contact_email ? `Email: <a href="mailto:${window.escapeHtml(s.contact_email)}">${window.escapeHtml(s.contact_email)}</a>` : '';
+  document.getElementById('stationPhone').textContent = s.contact_phone ? `Phone: ${s.contact_phone}` : '';
+});
+
+document.getElementById('contactForm').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const msg = document.getElementById('formMsg');
+  msg.className = 'form-msg';
+  msg.textContent = 'Sending…';
+  const f = ev.target;
+  try {
+    await VuttaAPI.post('/contact', {
+      name: f.name.value.trim(),
+      email: f.email.value.trim(),
+      subject: f.subject.value.trim(),
+      message: f.message.value.trim()
+    });
+    msg.className = 'form-msg ok';
+    msg.textContent = 'Thank you! Your message has reached the VUTTA RADIO team.';
+    f.reset();
+  } catch (err) {
+    msg.className = 'form-msg err';
+    msg.textContent = err.fields ? Object.values(err.fields)[0] : err.message;
+  }
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

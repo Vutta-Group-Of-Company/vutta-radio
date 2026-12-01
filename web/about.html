@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us — VUTTA RADIO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="siteHeader"></div>
+<main>
+  <section class="hero container">
+    <h1>About <span class="grad">VUTTA RADIO</span></h1>
+    <p class="tagline">Your Voice, Your Music, Your World.</p>
+  </section>
+  <section class="section container">
+    <div class="grid cols-2" id="aboutGrid">
+      <div class="card"><h3>Our story</h3><p id="aboutStory">Loading…</p></div>
+      <div class="card"><h3>Our mission</h3><p id="aboutMission">Loading…</p></div>
+    </div>
+    <div class="grid cols-3 section">
+      <div class="card"><h3>Bengali first</h3><p>Programmes made for Bengali-speaking listeners in India and across the world, with Hindi and English shows alongside.</p></div>
+      <div class="card"><h3>Community driven</h3><p>Requests, dedications and voices from our listeners shape what goes on air.</p></div>
+      <div class="card"><h3>A VUTTA Group initiative</h3><p>Operated by the VUTTA Group Of Company as a free-to-listen digital broadcasting service.</p></div>
+    </div>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('site:ready', async () => {
+  try {
+    const data = await VuttaAPI.get('/content/about');
+    document.getElementById('aboutStory').textContent = data.sections.story || '—';
+    document.getElementById('aboutMission').textContent = data.sections.mission || '—';
+  } catch (_) {
+    document.getElementById('aboutStory').textContent = 'Content is temporarily unavailable.';
+    document.getElementById('aboutMission').textContent = 'Content is temporarily unavailable.';
+  }
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

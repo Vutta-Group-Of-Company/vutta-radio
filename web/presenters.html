@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presenters — VUTTA RADIO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="siteHeader"></div>
+<main>
+  <section class="hero container">
+    <h1>Meet our <span class="grad">Presenters</span></h1>
+    <p class="tagline">The voices behind VUTTA RADIO.</p>
+  </section>
+  <section class="section container">
+    <div class="grid cols-2" id="presenterGrid"><p>Loading…</p></div>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('site:ready', async () => {
+  try {
+    const presenters = (await VuttaAPI.get('/presenters')).presenters;
+    document.getElementById('presenterGrid').innerHTML = presenters.length ? presenters.map((p) => {
+      const social = Object.entries(p.socialLinks || {})
+        .map(([k, v]) => `<a href="${window.escapeHtml(v)}" target="_blank" rel="noopener noreferrer">${window.escapeHtml(k)}</a>`).join('');
+      return `<div class="card presenter-card">
+        <div class="avatar">${window.escapeHtml((p.name || '?').charAt(0).toUpperCase())}</div>
+        <div><h3>${window.escapeHtml(p.name)}</h3>
+        <p>${window.escapeHtml(p.bio || '')}</p>
+        <div class="meta">${window.escapeHtml(p.shows || '')}</div>
+        <div class="social-row">${social}</div></div></div>`;
+    }).join('') : '<p>Presenter profiles are coming soon.</p>';
+  } catch (_) {
+    document.getElementById('presenterGrid').innerHTML = '<p>Could not load presenters.</p>';
+  }
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

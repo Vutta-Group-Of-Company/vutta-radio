@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programmes — VUTTA RADIO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<meta name="theme-color" content="#0b0e17">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="siteHeader"></div>
+<main>
+  <section class="hero container">
+    <h1>Our <span class="grad">Programmes</span></h1>
+    <p class="tagline">Shows in Bengali, Hindi and English.</p>
+  </section>
+  <section class="section container">
+    <div class="grid cols-3" id="programmeGrid"><p>Loading programmes…</p></div>
+  </section>
+</main>
+<div id="siteFooter"></div>
+<script src="assets/js/api.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+document.addEventListener('site:ready', async () => {
+  try {
+    const progs = (await VuttaAPI.get('/programmes')).programmes;
+    document.getElementById('programmeGrid').innerHTML = progs.length ? progs.map((p) => `
+      <div class="card"><h3>${window.escapeHtml(p.title)}<span class="lang">${window.escapeHtml(p.language)}</span></h3>
+      <p>${window.escapeHtml(p.description || '')}</p>
+      <div class="meta">${p.hostName ? 'Hosted by ' + window.escapeHtml(p.hostName) : 'Rotation / AutoDJ'}</div></div>`).join('')
+      : '<p>No programmes published yet.</p>';
+  } catch (_) {
+    document.getElementById('programmeGrid').innerHTML = '<p>Could not load programmes. Please try again later.</p>';
+  }
+});
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<icecast>
+  <location>India</location>
+  <admin>icemaster@vuttaradio.local</admin>
+
+  <authentication>
+    <source-password>@ICECAST_SOURCE_PASSWORD@</source-password>
+    <relay-password>@ICECAST_RELAY_PASSWORD@</relay-password>
+    <admin-user>@ICECAST_ADMIN_USER@</admin-user>
+    <admin-password>@ICECAST_ADMIN_PASSWORD@</admin-password>
+  </authentication>
+
+  <hostname>@ICECAST_HOSTNAME@</hostname>
+  <listen-socket>
+    <port>@ICECAST_PORT@</port>
+  </listen-socket>
+
+  <fileserve>1</fileserve>
+  <shoutcast-mount>/live</shoutcast-mount>
+
+  <paths>
+    <basedir>/usr/share/icecast2</basedir>
+    <logdir>/var/log/icecast2</logdir>
+    <webroot>/usr/share/icecast2/web</webroot>
+    <adminroot>/usr/share/icecast2/admin</adminroot>
+    <alias source="/" dest="/status.xsl"/>
+  </paths>
+
+  <logging>
+    <accesslog>access.log</accesslog>
+    <errorlog>error.log</errorlog>
+    <playlistlog>playlist.log</playlistlog>
+    <loglevel>3</loglevel>
+    <logsize>10000</logsize>
+  </logging>
+
+  <security>
+    <chroot>0</chroot>
+    <changeowner>
+      <user>icecast2</user>
+      <group>icecast</group>
+    </changeowner>
+  </security>
+
+  <http-headers>
+    <header name="Access-Control-Allow-Origin" value="*"/>
+    <header name="X-Content-Type-Options" value="nosniff"/>
+  </http-headers>
+
+  <!--
+    AutoDJ mount: Liquidsoap connects as source to /autodj.
+    Listeners normally tune in to /live (below), which falls back to /autodj
+    while no live RJ is connected and moves them back when one connects.
+  -->
+  <mount type="normal">
+    <mount-name>/autodj</mount-name>
+    <stream-name>VUTTA RADIO — AutoDJ</stream-name>
+    <stream-description>VUTTA RADIO 24/7 music rotation (Your Voice, Your Music, Your World.)</stream-description>
+    <stream-url>https://vuttaradio.example</stream-url>
+    <genre>various</genre>
+    <bitrate>128</bitrate>
+    <type>audio/mpeg</type>
+    <subtype>mp3</subtype>
+    <max-listeners>1000</max-listeners>
+    <public>0</public>
+    <fallback-when-full>0</fallback-when-full>
+    <burst-size>65536</burst-size>
+  </mount>
+
+  <!--
+    Live mount: RJs connect here with the source password.
+    fallback-mount + fallback-override gives the automatic
+    AutoDJ <-> live switch:
+      - no live source  -> listeners hear /autodj
+      - live connects   -> listeners are moved to /live
+      - live disconnects-> listeners are moved back to /autodj
+  -->
+  <mount type="normal">
+    <mount-name>/live</mount-name>
+    <fallback-mount>/autodj</fallback-mount>
+    <fallback-override>1</fallback-override>
+    <fallback-when-full>0</fallback-when-full>
+    <stream-name>VUTTA RADIO — Live</stream-name>
+    <stream-description>VUTTA RADIO live shows</stream-description>
+    <stream-url>https://vuttaradio.example</stream-url>
+    <genre>various</genre>
+    <bitrate>128</bitrate>
+    <type>audio/mpeg</type>
+    <subtype>mp3</subtype>
+    <max-listeners>1000</max-listeners>
+    <max-source-retries>5</max-source-retries>
+    <source-timeout>10</source-timeout>
+    <burst-size>65536</burst-size>
+    <public>0</public>
+  </mount>
+</icecast>
