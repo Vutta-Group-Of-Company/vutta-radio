@@ -47,7 +47,7 @@ test('login success returns session cookie and csrf token', async () => {
   assert.equal(r.data.user.username, 'admin');
   assert.ok(r.data.csrf_token);
   assert.match(r.headers.get('Set-Cookie'), /HttpOnly/);
-  assert.match(r.headers.get('Set-Cookie'), /SameSite=Lax/);
+  assert.match(r.headers.get('Set-Cookie'), /SameSite=None/);
 });
 
 test('login with wrong password is rejected and leaks nothing', async () => {

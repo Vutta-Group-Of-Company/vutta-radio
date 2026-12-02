@@ -34,7 +34,7 @@ export function parseCookies(request) {
 
 export function sessionCookie(env, value, maxAgeSeconds) {
   const secure = String(env.COOKIE_SECURE ?? 'true') === 'true' ? '; Secure' : '';
-  const attrs = `Path=/; HttpOnly; SameSite=Lax${secure}` +
+  const attrs = `Path=/; HttpOnly; SameSite=None${secure}` +
     (maxAgeSeconds !== undefined ? `; Max-Age=${maxAgeSeconds}` : '');
   return `vutta_session=${encodeURIComponent(value)}; ${attrs}`;
 }

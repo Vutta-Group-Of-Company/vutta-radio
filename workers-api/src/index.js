@@ -38,7 +38,7 @@ function corsHeaders(env, request) {
     headers['Access-Control-Allow-Origin'] = origin;
     headers['Vary'] = 'Origin';
     headers['Access-Control-Allow-Credentials'] = 'true';
-    headers['Access-Control-Allow-Headers'] = 'Content-Type, X-CSRF-Token';
+    headers['Access-Control-Allow-Headers'] = 'Content-Type, X-CSRF-Token, X-Track-Title, X-Track-Artist, X-Track-Album, X-Track-Filename';
     headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
     headers['Access-Control-Max-Age'] = '86400';
   }
