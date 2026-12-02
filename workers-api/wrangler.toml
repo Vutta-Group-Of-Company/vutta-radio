@@ -7,7 +7,7 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "vutta_db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "7e3f22b7-acfd-4aa7-94eb-48bc78db0627"
 migrations_dir = "migrations"
 
 # [vars] are non-secret configuration. Secrets go via: npx wrangler secret put SESSION_SECRET
