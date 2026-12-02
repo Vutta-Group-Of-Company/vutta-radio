@@ -64,17 +64,19 @@ async function render() {
 
 const VIEWS = {
   async dashboard() {
-    const [np, nn] = await Promise.all([
-      VuttaAPI.get('/now-playing').catch(() => null),
-      VuttaAPI.get('/schedule/now-next')
-    ]);
+    const np = await VuttaAPI.get('/now-playing').catch(() => null);
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const current = np && np.programme;
+    const next = np && np.next_programme;
+    const playing = np && np.now_playing;
+
     main().innerHTML = `
       <h1>Dashboard</h1>
       <div class="stat-cards">
-        <div class="stat-card"><div class="num">${np && np.online ? 'ON AIR' : 'OFFLINE'}</div><div class="lbl">Stream status</div></div>
+        <div class="stat-card"><div class="num">${np && np.live ? 'ON AIR' : 'OFFLINE'}</div><div class="lbl">Stream status</div></div>
         <div class="stat-card"><div class="num">${np ? np.listeners : '—'}</div><div class="lbl">Listeners now</div></div>
-        <div class="stat-card"><div class="num">${esc(np && np.title ? np.title : '—')}</div><div class="lbl">Now playing</div></div>
-        <div class="stat-card"><div class="num">${esc(nn.now.programme ? nn.now.programme.programmeTitle : 'None')}</div><div class="lbl">Current programme</div></div>
+        <div class="stat-card"><div class="num">${esc(playing && playing.title ? playing.title : '—')}</div><div class="lbl">Now playing</div></div>
+        <div class="stat-card"><div class="num">${esc(current && current.title ? current.title : 'None')}</div><div class="lbl">Current programme</div></div>
       </div>
       <div class="section-block">
         <h2>Quick actions</h2>
@@ -86,7 +88,7 @@ const VIEWS = {
         </div>
       </div>
       <div class="section-block"><h2>Up next</h2>
-        <div class="card"><p>${nn.next ? esc(nn.next.programmeTitle) + ' — ' + nn.next.dayName + ' ' + nn.next.startTime + ' IST' : 'Nothing scheduled.'}</p></div>
+        <div class="card"><p>${next ? esc(next.title) + ' — ' + dayNames[next.day_of_week] + ' ' + next.start_time + ' IST' : 'Nothing scheduled.'}</p></div>
       </div>`;
     main().querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { currentModule = b.dataset.go; render(); }));
     $('#refreshDash').addEventListener('click', () => render());
@@ -94,19 +96,21 @@ const VIEWS = {
 
   async nowplaying() {
     const np = await VuttaAPI.get('/now-playing');
+    const playing = np.now_playing;
+    const programme = np.programme;
+
     main().innerHTML = `
       <h1>Now Playing</h1>
       <div class="stat-cards">
-        <div class="stat-card"><div class="num">${np.online ? 'ON AIR' : 'OFFLINE'}</div><div class="lbl">Stream</div></div>
-        <div class="stat-card"><div class="num">${np.isLive ? 'LIVE' : 'AutoDJ'}</div><div class="lbl">Source</div></div>
+        <div class="stat-card"><div class="num">${np.live ? 'ON AIR' : 'OFFLINE'}</div><div class="lbl">Stream</div></div>
+        <div class="stat-card"><div class="num">${programme && programme.is_live ? 'LIVE' : 'AutoDJ'}</div><div class="lbl">Source</div></div>
         <div class="stat-card"><div class="num">${np.listeners}</div><div class="lbl">Listeners</div></div>
       </div>
       <div class="card section-block">
-        <h2>${esc(np.title || '—')}</h2>
-        <p>${esc(np.artist || '—')}</p>
-        ${np.programme ? `<p class="meta">Programme: ${esc(np.programme.title)}${np.programme.rj ? ' • ' + esc(np.programme.rj) : ''}${np.programme.isLive ? ' (LIVE)' : ''}</p>` : ''}
-        ${np.notice ? `<p class="form-msg err">${esc(np.notice)}</p>` : ''}
-        <p class="meta">Stream URL: <code>${esc(np.streamUrl)}</code></p>
+        <h2>${esc(playing && playing.title ? playing.title : '—')}</h2>
+        <p>${esc(playing && playing.artist ? playing.artist : '—')}</p>
+        ${programme ? `<p class="meta">Programme: ${esc(programme.title)}${programme.rj_name ? ' • ' + esc(programme.rj_name) : ''}${programme.is_live ? ' (LIVE)' : ''}</p>` : ''}
+        <p class="meta">Stream URL: <code>${esc(np.stream_url || '—')}</code></p>
       </div>
       <button class="btn small secondary" id="npRefresh">Refresh</button>`;
     $('#npRefresh').addEventListener('click', () => render());
